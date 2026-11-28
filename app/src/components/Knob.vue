@@ -33,6 +33,7 @@
       :aria-valuemin="from"
       :aria-valuemax="to"
       :aria-valuenow="value"
+      :aria-disabled="disabled"
       ref="knob"
       :style="{
         '--angle': `${angle}deg`,
@@ -207,6 +208,7 @@ function release() {
 }
 
 function resetToDefault() {
+  if (props.disabled) return;
   set(convertValueToNormalized(props.default));
 }
 </script>

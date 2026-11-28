@@ -19,7 +19,7 @@
       :format="knobFormat(definition)"
       size="sm"
       :show-value="false"
-      :disabled="props.disabled"
+      :disabled="disabled"
     />
   </div>
 </template>
