@@ -4,10 +4,10 @@
   >
     <TabPanel :items="tabItems" v-model="selectedTab">
       <template #oscillators>
-        <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          <OscillatorPanel label="vco1" v-model="osc1" />
-          <OscillatorPanel label="vco2" v-model="osc2" />
-          <OscillatorPanel label="vco3" v-model="osc3" />
+        <div class="grid grid-cols-1 gap-3">
+          <OscillatorPanel label="vco1" v-model="osc1" v-model:ui="oscUi1" />
+          <OscillatorPanel label="vco2" v-model="osc2" v-model:ui="oscUi2" />
+          <OscillatorPanel label="vco3" v-model="osc3" v-model:ui="oscUi3" />
         </div>
       </template>
       <template #filter>
@@ -85,6 +85,7 @@
 import type { LfoConfig, LfoIndex } from '@axiom/audio-engine';
 import { computed, reactive, ref, watch } from 'vue';
 import type { AudioEnvironment } from '../composables/use-audio-environment.ts';
+import { createOscillatorUiState } from '../types';
 import EnvelopePanel from './EnvelopePanel.vue';
 import FilterPanel from './FilterPanel.vue';
 import Keyboard from './Keyboard.vue';
@@ -169,6 +170,11 @@ watch(
 let osc1 = reactive({ ...synth.oscillatorConfigs[0] });
 let osc2 = reactive({ ...synth.oscillatorConfigs[1] });
 let osc3 = reactive({ ...synth.oscillatorConfigs[2] });
+
+// UI-only state; lives here so it survives tab switches. Never sent to the engine.
+const oscUi1 = reactive(createOscillatorUiState());
+const oscUi2 = reactive(createOscillatorUiState());
+const oscUi3 = reactive(createOscillatorUiState());
 
 watch(cutoff, newCutoff => {
   synth.filterCutOff = newCutoff;
