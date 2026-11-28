@@ -8,7 +8,14 @@
       <span>&nbsp;</span>
       <span class="">poly</span>
     </h1>
-    <div>
+    <div class="flex items-center gap-3">
+      <div
+        inert
+        aria-disabled="true"
+        class="rounded-lg px-3 py-2 font-mono text-xs uppercase opacity-50 shadow-in-xs select-none dark:shadow-in-xs-dark"
+      >
+        &#9666; Init Patch &#9656;
+      </div>
       <Toggle
         :values="[
           { id: 'dark', label: 'Dark' },
