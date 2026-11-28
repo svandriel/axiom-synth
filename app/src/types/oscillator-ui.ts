@@ -9,6 +9,8 @@ export type OscillatorUiState = {
 const DEFAULT_OSCILLATOR_ON = true;
 const DEFAULT_OSCILLATOR_ENGINE: OscillatorEngineId = 'classic';
 
+export const UNISON_DETUNE_MAX = 50;
+
 export const SYNC_RATIO_DEFAULT = 0.55;
 export const SYNC_AMOUNT_DEFAULT = 0.72;
 export const SYNC_SMOOTH_DEFAULT = 0.3;

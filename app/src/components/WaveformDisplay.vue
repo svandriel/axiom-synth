@@ -32,6 +32,7 @@
 import type { WaveFormType } from '@axiom/audio-engine';
 import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue';
 import { RENDER_DPR_CAP } from '../composables/use-canvas-render';
+import { UNISON_DETUNE_MAX } from '../types';
 import { waveformSample } from '../utils';
 
 const DISPLAY_HEIGHT_PX = 120;
@@ -46,7 +47,6 @@ const MAIN_GLOW_BLUR_PX = 14;
 const GHOST_LINE_WIDTH_PX = 1.2;
 const GHOST_ALPHA = 0.6;
 const GHOST_COUNT = 2;
-const UNISON_DETUNE_MAX = 50;
 const GHOST_MIN_PHASE_OFFSET = 0.015;
 const GHOST_MAX_PHASE_OFFSET = 0.08;
 const GRID_COLOR_VAR = '--color-accent-100';
