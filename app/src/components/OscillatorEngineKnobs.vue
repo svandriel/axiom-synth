@@ -1,15 +1,17 @@
 <template>
-  <div class="grid h-36 w-72 grid-cols-3 items-center gap-2">
+  <div
+    class="grid h-36 w-72 grid-cols-3 items-center justify-items-center gap-2"
+  >
     <Knob
       v-for="definition in activeKnobDefinitions"
       :key="`${engine}-${definition.label}`"
-      :model-value="getEngineParam(definition.index)"
-      @update:model-value="setEngineParam(definition.index, $event)"
+      :model-value="getEngineParam(definition)"
+      @update:model-value="setEngineParam(definition, $event)"
       :label="definition.label"
-      :from="MIN_ENGINE_PARAM"
-      :to="MAX_ENGINE_PARAM"
-      :default="definition.defaultValue"
-      :format="definition.format"
+      :from="knobFrom(definition)"
+      :to="knobTo(definition)"
+      :default="knobDefault(definition)"
+      :format="knobFormat(definition)"
       :show-value="true"
     />
   </div>
@@ -17,7 +19,22 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { OscillatorEngineId, OscillatorUiState } from '../types';
+import {
+  PD_BEND_DEFAULT,
+  PD_MIX_DEFAULT,
+  PD_SKEW_DEFAULT,
+  SPEC_MIX_DEFAULT,
+  SPEC_SHIFT_DEFAULT,
+  SPEC_TILT_DEFAULT,
+  SYNC_AMOUNT_DEFAULT,
+  SYNC_RATIO_DEFAULT,
+  SYNC_SMOOTH_DEFAULT,
+} from '../types';
+import type {
+  OscillatorEngineId,
+  OscillatorEngineParams,
+  OscillatorUiState,
+} from '../types';
 import { fractionPercentDisplay } from '../utils';
 import Knob from './Knob.vue';
 
@@ -27,17 +44,26 @@ type KnobDefinition = {
   label: string;
   format: (value: number) => string;
   defaultValue: number;
+  bipolar?: true;
 };
 type NonClassicEngineId = Exclude<OscillatorEngineId, 'classic'>;
 
 const MIN_ENGINE_PARAM = 0;
 const MAX_ENGINE_PARAM = 1;
+const ENGINE_PARAM_INDEX: {
+  first: EngineParamIndex;
+  second: EngineParamIndex;
+  third: EngineParamIndex;
+} = {
+  first: 0,
+  second: 1,
+  third: 2,
+};
 
 const RATIO_OFFSET = 1;
 const RATIO_MULTIPLIER = 7;
-const BIPOLAR_CENTER = 0.5;
+const BIPOLAR_OFFSET = 0.5;
 const BIPOLAR_PERCENT_SCALE = 200;
-const TILT_CENTER = 0.5;
 const TILT_RANGE_DB = 24;
 const SHIFT_OFFSET = 1;
 const SHIFT_RANGE = 15;
@@ -45,65 +71,67 @@ const SHIFT_RANGE = 15;
 const ENGINE_KNOB_DEFINITIONS: Record<NonClassicEngineId, KnobDefinition[]> = {
   sync: [
     {
-      index: 0,
+      index: ENGINE_PARAM_INDEX.first,
       label: 'RATIO',
       format: value =>
         `${(RATIO_OFFSET + RATIO_MULTIPLIER * value).toFixed(2)}×`,
-      defaultValue: 0.55,
+      defaultValue: SYNC_RATIO_DEFAULT,
     },
     {
-      index: 1,
+      index: ENGINE_PARAM_INDEX.second,
       label: 'AMOUNT',
       format: fractionPercentDisplay,
-      defaultValue: 0.72,
+      defaultValue: SYNC_AMOUNT_DEFAULT,
     },
     {
-      index: 2,
+      index: ENGINE_PARAM_INDEX.third,
       label: 'SMOOTH',
       format: fractionPercentDisplay,
-      defaultValue: 0.3,
+      defaultValue: SYNC_SMOOTH_DEFAULT,
     },
   ],
   pd: [
     {
-      index: 0,
+      index: ENGINE_PARAM_INDEX.first,
       label: 'BEND',
       format: value => value.toFixed(2),
-      defaultValue: 0.22,
+      defaultValue: PD_BEND_DEFAULT,
     },
     {
-      index: 1,
+      index: ENGINE_PARAM_INDEX.second,
       label: 'SKEW',
+      bipolar: true,
       format: value =>
-        `${value >= BIPOLAR_CENTER ? '+' : ''}${Math.round((value - BIPOLAR_CENTER) * BIPOLAR_PERCENT_SCALE)}%`,
-      defaultValue: 0.5,
+        `${value >= BIPOLAR_OFFSET ? '+' : ''}${Math.round((value - BIPOLAR_OFFSET) * BIPOLAR_PERCENT_SCALE)}%`,
+      defaultValue: PD_SKEW_DEFAULT,
     },
     {
-      index: 2,
+      index: ENGINE_PARAM_INDEX.third,
       label: 'MIX',
       format: fractionPercentDisplay,
-      defaultValue: 0.8,
+      defaultValue: PD_MIX_DEFAULT,
     },
   ],
   spec: [
     {
-      index: 0,
+      index: ENGINE_PARAM_INDEX.first,
       label: 'TILT',
+      bipolar: true,
       format: value =>
-        `${Math.round((value - TILT_CENTER) * TILT_RANGE_DB)} dB`,
-      defaultValue: 0.5,
+        `${Math.round((value - BIPOLAR_OFFSET) * TILT_RANGE_DB)} dB`,
+      defaultValue: SPEC_TILT_DEFAULT,
     },
     {
-      index: 1,
+      index: ENGINE_PARAM_INDEX.second,
       label: 'SHIFT',
       format: value => `H${Math.round(SHIFT_OFFSET + value * SHIFT_RANGE)}`,
-      defaultValue: 0.4,
+      defaultValue: SPEC_SHIFT_DEFAULT,
     },
     {
-      index: 2,
+      index: ENGINE_PARAM_INDEX.third,
       label: 'MIX',
       format: fractionPercentDisplay,
-      defaultValue: 0.7,
+      defaultValue: SPEC_MIX_DEFAULT,
     },
   ],
 };
@@ -120,17 +148,53 @@ const activeKnobDefinitions = computed(() => {
   return ENGINE_KNOB_DEFINITIONS[props.engine];
 });
 
-function getEngineParam(index: EngineParamIndex) {
+function knobFrom(definition: KnobDefinition) {
+  return definition.bipolar ? -BIPOLAR_OFFSET : MIN_ENGINE_PARAM;
+}
+
+function knobTo(definition: KnobDefinition) {
+  return definition.bipolar ? BIPOLAR_OFFSET : MAX_ENGINE_PARAM;
+}
+
+function toKnobValue(value: number, definition: KnobDefinition) {
+  return definition.bipolar ? value - BIPOLAR_OFFSET : value;
+}
+
+function fromKnobValue(value: number, definition: KnobDefinition) {
+  return definition.bipolar ? value + BIPOLAR_OFFSET : value;
+}
+
+function knobDefault(definition: KnobDefinition) {
+  return toKnobValue(definition.defaultValue, definition);
+}
+
+function knobFormat(definition: KnobDefinition) {
+  if (!definition.bipolar) {
+    return definition.format;
+  }
+  return (value: number) => definition.format(fromKnobValue(value, definition));
+}
+
+function getEngineParam(definition: KnobDefinition) {
   if (props.engine === 'classic') {
     return MIN_ENGINE_PARAM;
   }
-  return modelValue.value[props.engine][index];
+  return toKnobValue(
+    modelValue.value[props.engine][definition.index],
+    definition,
+  );
 }
 
-function setEngineParam(index: EngineParamIndex, value: number) {
+function setEngineParam(definition: KnobDefinition, knobValue: number) {
   if (props.engine === 'classic') {
     return;
   }
-  modelValue.value[props.engine][index] = value;
+  const tuple: OscillatorEngineParams = [
+    modelValue.value[props.engine][ENGINE_PARAM_INDEX.first],
+    modelValue.value[props.engine][ENGINE_PARAM_INDEX.second],
+    modelValue.value[props.engine][ENGINE_PARAM_INDEX.third],
+  ];
+  tuple[definition.index] = fromKnobValue(knobValue, definition);
+  modelValue.value = { ...modelValue.value, [props.engine]: tuple };
 }
 </script>

@@ -9,15 +9,15 @@ export type OscillatorUiState = {
 const DEFAULT_OSCILLATOR_ON = true;
 const DEFAULT_OSCILLATOR_ENGINE: OscillatorEngineId = 'classic';
 
-const SYNC_RATIO_DEFAULT = 0.55;
-const SYNC_AMOUNT_DEFAULT = 0.72;
-const SYNC_SMOOTH_DEFAULT = 0.3;
-const PD_BEND_DEFAULT = 0.22;
-const PD_SKEW_DEFAULT = 0.5;
-const PD_MIX_DEFAULT = 0.8;
-const SPEC_TILT_DEFAULT = 0.5;
-const SPEC_SHIFT_DEFAULT = 0.4;
-const SPEC_MIX_DEFAULT = 0.7;
+export const SYNC_RATIO_DEFAULT = 0.55;
+export const SYNC_AMOUNT_DEFAULT = 0.72;
+export const SYNC_SMOOTH_DEFAULT = 0.3;
+export const PD_BEND_DEFAULT = 0.22;
+export const PD_SKEW_DEFAULT = 0.5;
+export const PD_MIX_DEFAULT = 0.8;
+export const SPEC_TILT_DEFAULT = 0.5;
+export const SPEC_SHIFT_DEFAULT = 0.4;
+export const SPEC_MIX_DEFAULT = 0.7;
 
 export function createOscillatorUiState(): OscillatorUiState {
   return {
