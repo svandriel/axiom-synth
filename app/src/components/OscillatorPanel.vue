@@ -60,7 +60,11 @@
           </span>
         </div>
         <div>
-          <div class="relative h-4" aria-hidden="true">
+          <div
+            class="relative h-4 transition-opacity duration-300"
+            :class="{ 'opacity-40': !ui.on }"
+            aria-hidden="true"
+          >
             <svg
               v-for="(glyph, index) in WAVEFORM_GLYPHS"
               :key="glyph.type"
