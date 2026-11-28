@@ -15,13 +15,13 @@
         type="button"
         :aria-label="`Decrease ${label}`"
         :disabled="props.disabled || value <= from"
-        class="rounded-md px-1.5 py-1 font-mono text-xs text-primary-500 transition-transform duration-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 active:translate-y-0.5 disabled:text-primary-300 dark:text-primary-300 dark:disabled:text-primary-600"
+        class="cursor-pointer rounded-md px-1.5 py-1 font-mono text-xs text-primary-500 transition-transform duration-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 active:translate-y-0.5 disabled:cursor-not-allowed disabled:text-primary-300 dark:text-primary-300 dark:disabled:text-primary-600"
         @click="decrement"
       >
         −
       </button>
       <span
-        class="min-w-[5.5rem] text-center font-mono text-xs text-primary-600 dark:text-primary-200"
+        class="min-w-22 text-center font-mono text-xs text-primary-600 select-none dark:text-primary-200"
         @dblclick.stop="resetToDefault"
       >
         {{ format(value) }}
@@ -30,7 +30,7 @@
         type="button"
         :aria-label="`Increase ${label}`"
         :disabled="props.disabled || value >= to"
-        class="rounded-md px-1.5 py-1 font-mono text-xs text-primary-500 transition-transform duration-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 active:translate-y-0.5 disabled:text-primary-300 dark:text-primary-300 dark:disabled:text-primary-600"
+        class="cursor-pointer rounded-md px-1.5 py-1 font-mono text-xs text-primary-500 transition-transform duration-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 active:translate-y-0.5 disabled:cursor-not-allowed disabled:text-primary-300 dark:text-primary-300 dark:disabled:text-primary-600"
         @click="increment"
       >
         +

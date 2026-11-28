@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="grid h-36 w-72 grid-cols-3 items-center justify-items-center gap-2"
-  >
+  <div class="grid h-24 w-45 grid-cols-3 justify-items-center">
     <Knob
       v-for="definition in activeKnobDefinitions"
       :key="`${engine}-${definition.label}`"
@@ -12,6 +10,7 @@
       :to="knobTo(definition)"
       :default="knobDefault(definition)"
       :format="knobFormat(definition)"
+      size="sm"
       :show-value="true"
     />
   </div>

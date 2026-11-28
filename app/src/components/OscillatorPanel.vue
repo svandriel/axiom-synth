@@ -1,7 +1,7 @@
 <template>
   <div class="overflow-x-auto p-1">
     <div
-      class="flex items-stretch gap-3 panel"
+      class="flex items-stretch gap-2 panel"
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
       <div class="flex shrink-0 flex-col items-center justify-between gap-3">
@@ -20,7 +20,7 @@
 
       <div :class="DIVIDER_CLASS"></div>
 
-      <div class="flex min-w-0 flex-1 items-center">
+      <div class="flex min-w-0 flex-1 items-start">
         <WaveformDisplay
           :waveform="modelValue.waveform"
           :unison-voices="modelValue.unison.voices"
@@ -34,7 +34,7 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col gap-2 transition-opacity duration-300"
+        class="flex shrink-0 flex-col gap-1.5 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
         :style="{ width: `${WAVE_GROUP_WIDTH_PX}px` }"
       >
@@ -42,6 +42,12 @@
           class="flex items-baseline justify-between text-2xs tracking-wide uppercase"
         >
           <span class="text-primary-500 dark:text-primary-400">Wave</span>
+          <span
+            class="mr-auto ml-2 text-primary-400 dark:text-primary-500"
+            :title="ENGINE_UI_ONLY_HINT"
+          >
+            · engine UI only
+          </span>
           <span class="font-mono text-accent-600 dark:text-accent-400">
             {{ waveformLabel }}
           </span>
@@ -80,17 +86,9 @@
             :format="formatWaveformIndex"
           />
         </div>
-        <div class="flex items-center gap-2">
-          <div
-            class="flex shrink-0 flex-col items-center gap-1"
-            title="UI only, not wired to the audio engine yet"
-          >
+        <div class="flex items-start gap-2">
+          <div class="engine-select shrink-0" :title="ENGINE_UI_ONLY_HINT">
             <Toggle :values="OSCILLATOR_ENGINES" vertical v-model="engine" />
-            <span
-              class="text-2xs tracking-wide text-primary-400 uppercase dark:text-primary-500"
-            >
-              UI only
-            </span>
           </div>
           <OscillatorEngineKnobs
             :engine="ui.engine"
@@ -102,25 +100,27 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col items-center justify-between gap-2 transition-opacity duration-300"
+        class="flex shrink-0 items-start gap-2 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
       >
-        <Stepper
-          label="Oct"
-          v-model="modelValue.octave"
-          :from="-4"
-          :to="4"
-          :default="0"
-          :format="semiDisplay"
-        />
-        <Stepper
-          label="Semi"
-          v-model="modelValue.semi"
-          :from="-11"
-          :to="11"
-          :default="0"
-          :format="semiDisplay"
-        />
+        <div class="flex flex-col gap-2">
+          <Stepper
+            label="Oct"
+            v-model="modelValue.octave"
+            :from="-4"
+            :to="4"
+            :default="0"
+            :format="semiDisplay"
+          />
+          <Stepper
+            label="Semi"
+            v-model="modelValue.semi"
+            :from="-11"
+            :to="11"
+            :default="0"
+            :format="semiDisplay"
+          />
+        </div>
         <Knob
           label="Detune"
           v-model="modelValue.detune"
@@ -136,7 +136,7 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col items-center justify-between gap-2 transition-opacity duration-300"
+        class="flex shrink-0 flex-col items-center gap-2 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
       >
         <Stepper
@@ -147,7 +147,7 @@
           :default="1"
           :format="voicesDisplay"
         />
-        <div class="flex items-start gap-1">
+        <div class="flex items-start gap-3">
           <Knob
             label="Detune"
             v-model="modelValue.unison.detune"
@@ -156,7 +156,7 @@
             :from="0"
             :to="UNISON_DETUNE_MAX"
             :default="0"
-            :format="percentageDisplay"
+            :format="centsDisplay"
             :show-value="true"
             :disabled="unisonDisabled"
           />
@@ -168,7 +168,7 @@
             :from="0"
             :to="1"
             :default="0"
-            :format="fractionDisplay"
+            :format="fractionPercentDisplay"
             :show-value="true"
             :disabled="unisonDisabled"
           />
@@ -180,7 +180,7 @@
             :from="0"
             :to="1"
             :default="1"
-            :format="fractionDisplay"
+            :format="fractionPercentDisplay"
             :show-value="true"
             :disabled="unisonDisabled"
           />
@@ -237,12 +237,7 @@ import type { OscillatorConfig } from '@axiom/audio-engine';
 import { computed } from 'vue';
 import { OSCILLATOR_ENGINES, UNISON_DETUNE_MAX } from '../types';
 import type { OscillatorUiState } from '../types';
-import {
-  dbDisplay,
-  fractionDisplay,
-  percentageDisplay,
-  semiDisplay,
-} from '../utils';
+import { dbDisplay, fractionPercentDisplay, semiDisplay } from '../utils';
 import Knob from './Knob.vue';
 import OscillatorEngineKnobs from './OscillatorEngineKnobs.vue';
 import PowerButton from './PowerButton.vue';
@@ -254,7 +249,8 @@ import WaveformDisplay from './WaveformDisplay.vue';
 const DIVIDER_CLASS =
   'w-px shrink-0 self-stretch bg-primary-300 dark:bg-primary-600';
 const STRIP_MIN_WIDTH_PX = 1020;
-const WAVE_GROUP_WIDTH_PX = 372;
+const WAVE_GROUP_WIDTH_PX = 288;
+const ENGINE_UI_ONLY_HINT = 'UI only, not wired to the audio engine yet';
 
 const props = defineProps<{
   label?: string;
@@ -311,3 +307,12 @@ function voicesDisplay(value: number): string {
   return value === 1 ? '1 voice' : `${value} voices`;
 }
 </script>
+
+<style scoped>
+/* Compact the shared vertical toggle so four options fit the knob row. */
+.engine-select :deep(button) {
+  display: flex;
+  width: 100%;
+  padding-block: calc(var(--spacing) * 0.5);
+}
+</style>
