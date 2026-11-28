@@ -58,7 +58,7 @@ type NonClassicEngineId = Exclude<OscillatorEngineId, 'classic'>;
 const KNOB_ROW_HEIGHT_PX = 53;
 // A small Knob is 48px wide (w-12); three of them plus two gaps reserve the row.
 const KNOB_SIZE_PX = 48;
-const KNOB_GAP_PX = 8;
+const KNOB_GAP_PX = 12;
 const KNOB_COUNT = 3;
 const KNOB_ROW_WIDTH_PX =
   KNOB_COUNT * KNOB_SIZE_PX + (KNOB_COUNT - 1) * KNOB_GAP_PX;

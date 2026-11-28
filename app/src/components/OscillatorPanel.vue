@@ -6,7 +6,7 @@
     >
       <div
         class="flex shrink-0 flex-col items-center justify-center"
-        :style="{ gap: `${CONTROL_GAP_PX}px` }"
+        :style="{ gap: `${IDENTITY_GAP_PX}px` }"
       >
         <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
         <Knob
@@ -88,12 +88,15 @@
             :format="formatWaveformIndex"
           />
         </div>
-        <div class="flex items-center" :style="{ gap: `${CONTROL_GAP_PX}px` }">
+        <div
+          class="flex items-center"
+          :style="{ gap: `${ENGINE_ROW_GAP_PX}px` }"
+        >
           <div class="shrink-0" :title="ENGINE_UI_ONLY_HINT">
             <Toggle
               :values="OSCILLATOR_ENGINES"
               v-model="engine"
-              :columns="2"
+              :columns="ENGINE_GRID_COLUMNS"
             />
           </div>
           <OscillatorEngineKnobs
@@ -158,7 +161,10 @@
           :format="voicesDisplay"
           :value-width-ch="UNISON_VALUE_WIDTH_CH"
         />
-        <div class="flex items-start" :style="{ gap: `${CONTROL_GAP_PX}px` }">
+        <div
+          class="flex items-start"
+          :style="{ gap: `${UNISON_KNOB_GAP_PX}px` }"
+        >
           <Knob
             label="Detune"
             v-model="modelValue.unison.detune"
@@ -262,7 +268,11 @@ const DIVIDER_CLASS =
 const OCTAVE_VALUE_WIDTH_CH = 4;
 const UNISON_VALUE_WIDTH_CH = 10;
 const STRIP_MIN_WIDTH_PX = 1064;
-const CONTROL_GAP_PX = 8;
+// Block gap; the gain knob's arc reaches 8px above its block, leaving 16px clear.
+const IDENTITY_GAP_PX = 24;
+const ENGINE_ROW_GAP_PX = 8;
+const UNISON_KNOB_GAP_PX = 16;
+const ENGINE_GRID_COLUMNS = 2;
 const ENGINE_UI_ONLY_HINT = 'UI only, not wired to the audio engine yet';
 
 const props = defineProps<{
