@@ -2,54 +2,79 @@
   <div
     class="synth b-3 min-h-100 rounded-2xl bg-default p-3 shadow-out dark:bg-default-dark dark:shadow-out-dark"
   >
-    <TabPanel :items="tabItems" v-model="selectedTab" />
-    <div
-      class="mt-3 grid grid-cols-12 grid-rows-9 gap-3 sm:grid-rows-6 lg:grid-rows-3"
-    >
-      <OscillatorPanel
-        class="col-span-12 row-start-1 sm:col-span-6 lg:col-span-4"
-        label="vco1"
-        v-model="osc1"
-      />
-      <OscillatorPanel
-        class="col-span-12 row-start-2 sm:col-span-6 lg:col-span-4"
-        label="vco2"
-        v-model="osc2"
-      />
-      <OscillatorPanel
-        class="col-span-12 row-start-3 sm:col-span-6 lg:col-span-4"
-        label="vco3"
-        v-model="osc3"
-      />
-      <FilterPanel
-        class="col-span-12 row-start-4 sm:col-span-6 sm:col-start-7 sm:row-start-1 lg:col-span-4"
-        v-model:cutoff="cutoff"
-        v-model:resonance="resonance"
-        v-model:envAmount="envAmount"
-        v-model:tracking="tracking"
-        v-model:type="filterType"
-      />
-      <EnvelopePanel
-        class="col-span-12 row-start-5 sm:col-span-6 sm:col-start-7 sm:row-start-2 lg:col-span-4"
-        v-model:amp="ampEnvelope"
-        v-model:filter="filterEnvelope"
-      />
-      <WaveshaperPanel
-        class="col-span-12 row-start-6 sm:col-span-6 sm:col-start-7 sm:row-start-3 lg:col-span-4 lg:col-start-9 lg:row-start-1"
-        v-model:distortionAmount="waveshaperDistortion"
-        v-model:drive="waveshaperDrive"
-        v-model:type="waveshaperType"
-        :curve="synth.shaperCurve"
-      />
-      <LfoPanel
-        class="col-span-12 row-span-2 row-start-7 sm:col-span-12 sm:col-start-1 sm:row-start-4 lg:col-span-4 lg:row-start-2"
-        v-model="activeLfo"
-        v-model:selected-lfo="selectedLfo"
-      />
-      <ScopePanel
-        class="col-span-12 row-start-9 sm:col-span-12 sm:col-start-1 sm:row-start-6 lg:col-span-4 lg:col-start-5 lg:row-start-3"
-        :audio-engine="env.engine"
-      />
+    <TabPanel :items="tabItems" v-model="selectedTab">
+      <template #oscillators>
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <OscillatorPanel label="vco1" v-model="osc1" />
+          <OscillatorPanel label="vco2" v-model="osc2" />
+          <OscillatorPanel label="vco3" v-model="osc3" />
+        </div>
+      </template>
+      <template #filter>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <FilterPanel
+            v-model:cutoff="cutoff"
+            v-model:resonance="resonance"
+            v-model:envAmount="envAmount"
+            v-model:tracking="tracking"
+            v-model:type="filterType"
+          />
+          <WaveshaperPanel
+            v-model:distortionAmount="waveshaperDistortion"
+            v-model:drive="waveshaperDrive"
+            v-model:type="waveshaperType"
+            :curve="synth.shaperCurve"
+          />
+        </div>
+      </template>
+      <template #modulation>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <EnvelopePanel
+            v-model:amp="ampEnvelope"
+            v-model:filter="filterEnvelope"
+          />
+          <LfoPanel v-model="activeLfo" v-model:selected-lfo="selectedLfo" />
+          <PlaceholderPanel
+            class="sm:col-span-2"
+            label="Mod Matrix"
+            :controls="['SOURCE', 'DEST', 'AMOUNT']"
+          />
+        </div>
+      </template>
+      <template #effects>
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <PlaceholderPanel
+            label="Chorus"
+            :controls="['RATE', 'DEPTH', 'MIX']"
+          />
+          <PlaceholderPanel
+            label="Delay"
+            :controls="['TIME', 'FEEDBACK', 'MIX']"
+          />
+          <PlaceholderPanel
+            label="Reverb"
+            :controls="['SIZE', 'DECAY', 'MIX']"
+          />
+          <PlaceholderPanel class="lg:col-span-3" label="Signal Chain" />
+        </div>
+      </template>
+      <template #voice>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <PlaceholderPanel
+            label="Play"
+            :controls="['VOICES', 'GLIDE', 'BEND', 'TUNE']"
+          />
+          <PlaceholderPanel
+            label="Arpeggiator"
+            :controls="['GATE', 'OCTAVES', 'RATE']"
+          />
+        </div>
+      </template>
+    </TabPanel>
+
+    <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+      <ScopePanel class="min-w-0 sm:flex-1" :audio-engine="env.engine" />
+      <PlaceholderPanel label="Output" :controls="['MASTER']" />
     </div>
 
     <Keyboard class="mt-3" :synth="synth" />
@@ -64,6 +89,7 @@ import FilterPanel from './FilterPanel.vue';
 import Keyboard from './Keyboard.vue';
 import LfoPanel from './LfoPanel.vue';
 import OscillatorPanel from './OscillatorPanel.vue';
+import PlaceholderPanel from './PlaceholderPanel.vue';
 import ScopePanel from './ScopePanel.vue';
 import TabPanel, { type TabItem } from './TabPanel.vue';
 import WaveshaperPanel from './WaveshaperPanel.vue';
@@ -102,26 +128,11 @@ let ampEnvelope = reactive({ ...synth.ampEnvelope });
 let filterEnvelope = reactive({ ...synth.filterEnvelope });
 
 const tabItems: TabItem[] = [
-  {
-    id: 'oscillators',
-    label: 'Oscillators',
-    icon: 'oscillator',
-  },
-  {
-    id: 'filter-shape',
-    label: 'Filter/Shape',
-    icon: 'filter',
-  },
-  {
-    id: 'modulation',
-    label: 'Modulation',
-    icon: 'modulation',
-  },
-  {
-    id: 'effects',
-    label: 'Effects',
-    icon: 'effects',
-  },
+  { id: 'oscillators', label: 'OSC', icon: 'oscillator' },
+  { id: 'filter', label: 'FILTER', icon: 'filter' },
+  { id: 'modulation', label: 'MOD', icon: 'modulation' },
+  { id: 'effects', label: 'FX', icon: 'effects' },
+  { id: 'voice', label: 'VOICE' },
 ];
 
 const selectedTab = ref('oscillators');
