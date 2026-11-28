@@ -4,7 +4,10 @@
       class="flex items-stretch gap-1 panel py-1.5! pr-3! pl-2!"
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
-      <div class="flex shrink-0 flex-col items-center justify-between gap-1">
+      <div
+        class="flex shrink-0 flex-col items-center justify-center"
+        :style="{ gap: `${CONTROL_GAP_PX}px` }"
+      >
         <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
         <Knob
           label="Gain"
@@ -85,9 +88,13 @@
             :format="formatWaveformIndex"
           />
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center" :style="{ gap: `${CONTROL_GAP_PX}px` }">
           <div class="shrink-0" :title="ENGINE_UI_ONLY_HINT">
-            <Toggle :values="OSCILLATOR_ENGINES" v-model="engine" />
+            <Toggle
+              :values="OSCILLATOR_ENGINES"
+              v-model="engine"
+              :columns="2"
+            />
           </div>
           <OscillatorEngineKnobs
             :engine="ui.engine"
@@ -151,7 +158,7 @@
           :format="voicesDisplay"
           :value-width-ch="UNISON_VALUE_WIDTH_CH"
         />
-        <div class="flex items-start">
+        <div class="flex items-start" :style="{ gap: `${CONTROL_GAP_PX}px` }">
           <Knob
             label="Detune"
             v-model="modelValue.unison.detune"
@@ -255,6 +262,7 @@ const DIVIDER_CLASS =
 const OCTAVE_VALUE_WIDTH_CH = 4;
 const UNISON_VALUE_WIDTH_CH = 10;
 const STRIP_MIN_WIDTH_PX = 1064;
+const CONTROL_GAP_PX = 8;
 const ENGINE_UI_ONLY_HINT = 'UI only, not wired to the audio engine yet';
 
 const props = defineProps<{
