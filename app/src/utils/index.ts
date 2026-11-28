@@ -5,3 +5,4 @@ export * from './key-map';
 export * from './percentage-display';
 export * from './semi-display';
 export * from './time-display';
+export * from './waveform';
