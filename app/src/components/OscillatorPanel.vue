@@ -5,33 +5,21 @@
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
       <div
-        class="flex shrink-0 flex-col"
-        :style="{ gap: `${HEADER_GAP_PX}px` }"
+        class="flex shrink-0 flex-col items-center"
+        :style="{ gap: `${IDENTITY_GAP_PX}px` }"
       >
-        <div
-          class="transition-opacity duration-300"
-          :class="[GROUP_HEADER_CLASS, { 'opacity-40': !ui.on }]"
-        >
-          <span :class="GROUP_HEADER_LABEL_CLASS">Gain</span>
-        </div>
-        <div
-          class="flex flex-col items-center"
-          :style="{ gap: `${IDENTITY_GAP_PX}px` }"
-        >
-          <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
-          <Knob
-            class="gain-knob"
-            :class="{ 'opacity-40': !ui.on }"
-            label="Gain"
-            v-model="modelValue.gain"
-            size="md"
-            :from="0"
-            :to="2"
-            :default="1"
-            :format="dbDisplay"
-            :show-value="false"
-          />
-        </div>
+        <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
+        <Knob
+          :class="{ 'opacity-40': !ui.on }"
+          label="Gain"
+          v-model="modelValue.gain"
+          size="md"
+          :from="0"
+          :to="2"
+          :default="1"
+          :format="dbDisplay"
+          :show-value="false"
+        />
       </div>
 
       <div :class="DIVIDER_CLASS"></div>
@@ -367,23 +355,3 @@ function voicesDisplay(value: number): string {
   return value === 1 ? '1 voice' : `${value} voices`;
 }
 </script>
-
-<style scoped>
-/* Knob.vue has no hide-label prop; the GAIN header replaces the idle label. The label
-   stays out of flow in every state so the drag value readout cannot change strip height. */
-.gain-knob {
-  position: relative;
-}
-
-.gain-knob :deep(.knob-label) {
-  position: absolute;
-  top: calc(100% + 0.375rem); /* the 6px gap Knob.vue puts under the dial */
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.gain-knob :deep(.knob:not(.active) + .knob-label) {
-  display: none;
-}
-</style>
