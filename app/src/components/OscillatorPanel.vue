@@ -8,7 +8,10 @@
         class="flex shrink-0 flex-col"
         :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
-        <div :class="GROUP_HEADER_CLASS">
+        <div
+          class="transition-opacity duration-300"
+          :class="[GROUP_HEADER_CLASS, { 'opacity-40': !ui.on }]"
+        >
           <span :class="GROUP_HEADER_LABEL_CLASS">Gain</span>
         </div>
         <div
@@ -18,6 +21,7 @@
           <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
           <Knob
             class="gain-knob"
+            :class="{ 'opacity-40': !ui.on }"
             label="Gain"
             v-model="modelValue.gain"
             size="md"
@@ -55,13 +59,14 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col gap-0.5 transition-opacity duration-300"
+        class="flex shrink-0 flex-col transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
+        :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
         <div :class="GROUP_HEADER_CLASS">
           <span :class="GROUP_HEADER_LABEL_CLASS">Wave</span>
           <span
-            class="mr-auto ml-2 text-primary-400 dark:text-primary-500"
+            class="mr-auto ml-2 text-primary-600 dark:text-primary-500"
             :title="ENGINE_UI_ONLY_HINT"
           >
             · engine UI only
@@ -364,8 +369,20 @@ function voicesDisplay(value: number): string {
 </script>
 
 <style scoped>
-/* Knob.vue has no hide-label prop; the GAIN header replaces the idle label while
-   keeping it (and the drag value readout) for accessibility and feedback. */
+/* Knob.vue has no hide-label prop; the GAIN header replaces the idle label. The label
+   stays out of flow in every state so the drag value readout cannot change strip height. */
+.gain-knob {
+  position: relative;
+}
+
+.gain-knob :deep(.knob-label) {
+  position: absolute;
+  top: calc(100% + 0.375rem); /* the 6px gap Knob.vue puts under the dial */
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 .gain-knob :deep(.knob:not(.active) + .knob-label) {
   display: none;
 }
