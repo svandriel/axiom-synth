@@ -1,10 +1,10 @@
 <template>
   <div class="overflow-x-auto p-1">
     <div
-      class="flex items-stretch gap-2 panel"
+      class="flex items-stretch gap-1 panel py-1.5! pr-3! pl-2!"
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
-      <div class="flex shrink-0 flex-col items-center justify-between gap-3">
+      <div class="flex shrink-0 flex-col items-center justify-between gap-1">
         <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
         <Knob
           label="Gain"
@@ -14,13 +14,13 @@
           :to="2"
           :default="1"
           :format="dbDisplay"
-          :show-value="true"
+          :show-value="false"
         />
       </div>
 
       <div :class="DIVIDER_CLASS"></div>
 
-      <div class="flex min-w-0 flex-1 items-start">
+      <div class="flex min-w-0 flex-1 items-center">
         <WaveformDisplay
           :waveform="modelValue.waveform"
           :unison-voices="modelValue.unison.voices"
@@ -34,9 +34,8 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col gap-1.5 transition-opacity duration-300"
+        class="flex shrink-0 flex-col justify-between gap-0.5 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
-        :style="{ width: `${WAVE_GROUP_WIDTH_PX}px` }"
       >
         <div
           class="flex items-baseline justify-between text-2xs tracking-wide uppercase"
@@ -53,7 +52,7 @@
           </span>
         </div>
         <div>
-          <div class="relative h-5" aria-hidden="true">
+          <div class="relative h-4" aria-hidden="true">
             <svg
               v-for="(glyph, index) in WAVEFORM_GLYPHS"
               :key="glyph.type"
@@ -86,9 +85,9 @@
             :format="formatWaveformIndex"
           />
         </div>
-        <div class="flex items-start gap-2">
-          <div class="engine-select shrink-0" :title="ENGINE_UI_ONLY_HINT">
-            <Toggle :values="OSCILLATOR_ENGINES" vertical v-model="engine" />
+        <div class="flex items-center gap-2">
+          <div class="shrink-0" :title="ENGINE_UI_ONLY_HINT">
+            <Toggle :values="OSCILLATOR_ENGINES" v-model="engine" />
           </div>
           <OscillatorEngineKnobs
             :engine="ui.engine"
@@ -100,10 +99,10 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 items-start gap-2 transition-opacity duration-300"
+        class="flex shrink-0 items-center gap-2 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
       >
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-1.5">
           <Stepper
             label="Oct"
             v-model="modelValue.octave"
@@ -111,6 +110,8 @@
             :to="4"
             :default="0"
             :format="semiDisplay"
+            inline-label
+            :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
           />
           <Stepper
             label="Semi"
@@ -119,24 +120,26 @@
             :to="11"
             :default="0"
             :format="semiDisplay"
+            inline-label
+            :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
           />
         </div>
         <Knob
           label="Detune"
           v-model="modelValue.detune"
-          size="md"
+          size="sm"
           :from="-50"
           :to="50"
           :default="0"
           :format="centsDisplay"
-          :show-value="true"
+          :show-value="false"
         />
       </div>
 
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col items-center gap-2 transition-opacity duration-300"
+        class="flex shrink-0 items-center gap-2 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
       >
         <Stepper
@@ -146,8 +149,9 @@
           :to="16"
           :default="1"
           :format="voicesDisplay"
+          :value-width-ch="UNISON_VALUE_WIDTH_CH"
         />
-        <div class="flex items-start gap-3">
+        <div class="flex items-start">
           <Knob
             label="Detune"
             v-model="modelValue.unison.detune"
@@ -157,7 +161,7 @@
             :to="UNISON_DETUNE_MAX"
             :default="0"
             :format="centsDisplay"
-            :show-value="true"
+            :show-value="false"
             :disabled="unisonDisabled"
           />
           <Knob
@@ -169,7 +173,7 @@
             :to="1"
             :default="0"
             :format="fractionPercentDisplay"
-            :show-value="true"
+            :show-value="false"
             :disabled="unisonDisabled"
           />
           <Knob
@@ -181,7 +185,7 @@
             :to="1"
             :default="1"
             :format="fractionPercentDisplay"
-            :show-value="true"
+            :show-value="false"
             :disabled="unisonDisabled"
           />
         </div>
@@ -248,8 +252,9 @@ import WaveformDisplay from './WaveformDisplay.vue';
 
 const DIVIDER_CLASS =
   'w-px shrink-0 self-stretch bg-primary-300 dark:bg-primary-600';
-const STRIP_MIN_WIDTH_PX = 1020;
-const WAVE_GROUP_WIDTH_PX = 288;
+const OCTAVE_VALUE_WIDTH_CH = 4;
+const UNISON_VALUE_WIDTH_CH = 10;
+const STRIP_MIN_WIDTH_PX = 1064;
 const ENGINE_UI_ONLY_HINT = 'UI only, not wired to the audio engine yet';
 
 const props = defineProps<{
@@ -307,12 +312,3 @@ function voicesDisplay(value: number): string {
   return value === 1 ? '1 voice' : `${value} voices`;
 }
 </script>
-
-<style scoped>
-/* Compact the shared vertical toggle so four options fit the knob row. */
-.engine-select :deep(button) {
-  display: flex;
-  width: 100%;
-  padding-block: calc(var(--spacing) * 0.5);
-}
-</style>

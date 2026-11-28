@@ -1,10 +1,11 @@
 <template>
   <div
-    class="flex flex-col items-center gap-1.5 text-2xs transition-opacity duration-300"
-    :class="{ 'opacity-50': props.disabled }"
+    class="flex items-center gap-1.5 text-2xs transition-opacity duration-300"
+    :class="{ 'opacity-50': props.disabled, 'flex-col': !inlineLabel }"
   >
     <div
-      class="w-20 text-center tracking-wide text-primary-500 uppercase dark:text-primary-400"
+      class="tracking-wide text-primary-500 uppercase dark:text-primary-400"
+      :class="inlineLabel ? 'w-8' : 'w-20 text-center'"
     >
       {{ label }}
     </div>
@@ -21,7 +22,8 @@
         −
       </button>
       <span
-        class="min-w-22 text-center font-mono text-xs text-primary-600 select-none dark:text-primary-200"
+        class="text-center font-mono text-xs text-primary-600 select-none dark:text-primary-200"
+        :style="{ minWidth: `${valueWidthCh}ch` }"
         @dblclick.stop="resetToDefault"
       >
         {{ format(value) }}
@@ -40,6 +42,8 @@
 </template>
 
 <script setup lang="ts">
+const DEFAULT_VALUE_WIDTH_CH = 12;
+
 const props = withDefaults(
   defineProps<{
     label: string;
@@ -48,10 +52,14 @@ const props = withDefaults(
     default?: number;
     format?: (value: number) => string;
     disabled?: boolean;
+    inlineLabel?: boolean;
+    valueWidthCh?: number;
   }>(),
   {
     format: (value: number) => `${value}`,
     disabled: false,
+    inlineLabel: false,
+    valueWidthCh: DEFAULT_VALUE_WIDTH_CH,
   },
 );
 

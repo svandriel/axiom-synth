@@ -1,5 +1,8 @@
 <template>
-  <div class="grid h-24 w-45 grid-cols-3 justify-items-center">
+  <div
+    class="grid w-36 grid-cols-3 justify-items-center"
+    :style="{ height: `${KNOB_ROW_HEIGHT_PX}px` }"
+  >
     <Knob
       v-for="definition in activeKnobDefinitions"
       :key="`${engine}-${definition.label}`"
@@ -11,7 +14,7 @@
       :default="knobDefault(definition)"
       :format="knobFormat(definition)"
       size="sm"
-      :show-value="true"
+      :show-value="false"
     />
   </div>
 </template>
@@ -47,6 +50,8 @@ type KnobDefinition = {
 };
 type NonClassicEngineId = Exclude<OscillatorEngineId, 'classic'>;
 
+// Matches the height of a small Knob, so classic reserves the same space.
+const KNOB_ROW_HEIGHT_PX = 53;
 const MIN_ENGINE_PARAM = 0;
 const MAX_ENGINE_PARAM = 1;
 const ENGINE_PARAM_INDEX: {
