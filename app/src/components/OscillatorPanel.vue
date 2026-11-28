@@ -66,7 +66,7 @@
         <div :class="GROUP_HEADER_CLASS">
           <span :class="GROUP_HEADER_LABEL_CLASS">Wave</span>
           <span
-            class="mr-auto ml-2 text-primary-600 dark:text-primary-500"
+            class="mr-auto ml-2 text-primary-600 dark:text-primary-300"
             :title="ENGINE_UI_ONLY_HINT"
           >
             · engine UI only
