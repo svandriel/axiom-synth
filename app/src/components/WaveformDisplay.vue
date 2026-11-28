@@ -35,7 +35,7 @@ import { RENDER_DPR_CAP } from '../composables/use-canvas-render';
 import { UNISON_DETUNE_MAX } from '../types';
 import { waveformSample } from '../utils';
 
-const DISPLAY_HEIGHT_PX = 120;
+const DISPLAY_HEIGHT_PX = 95;
 const DISPLAY_MIN_WIDTH_PX = 160;
 const PERIOD_COUNT = 2;
 const GRID_DIVISIONS = 8;
