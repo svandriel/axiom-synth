@@ -19,6 +19,7 @@
       :format="knobFormat(definition)"
       size="sm"
       :show-value="false"
+      :disabled="props.disabled"
     />
   </div>
 </template>
@@ -150,7 +151,15 @@ const ENGINE_KNOB_DEFINITIONS: Record<NonClassicEngineId, KnobDefinition[]> = {
   ],
 };
 
-const props = defineProps<{ engine: OscillatorEngineId }>();
+const props = withDefaults(
+  defineProps<{
+    engine: OscillatorEngineId;
+    disabled?: boolean;
+  }>(),
+  {
+    disabled: false,
+  },
+);
 const modelValue = defineModel<OscillatorUiState['engineParams']>({
   required: true,
 });

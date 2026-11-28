@@ -10,7 +10,6 @@
       >
         <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
         <Knob
-          :class="{ 'opacity-40': !ui.on }"
           label="Gain"
           v-model="modelValue.gain"
           size="md"
@@ -19,6 +18,7 @@
           :default="1"
           :format="dbDisplay"
           :show-value="false"
+          :disabled="!ui.on"
         />
       </div>
 
@@ -28,10 +28,7 @@
         class="flex min-w-0 flex-1 flex-col"
         :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
-        <div
-          class="transition-opacity duration-300"
-          :class="[GROUP_HEADER_CLASS, { 'opacity-40': !ui.on }]"
-        >
+        <div :class="GROUP_HEADER_CLASS">
           <span :class="GROUP_HEADER_LABEL_CLASS">Waveform</span>
         </div>
         <WaveformDisplay
@@ -47,8 +44,7 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col transition-opacity duration-300"
-        :class="{ 'opacity-40': !ui.on }"
+        class="flex shrink-0 flex-col"
         :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
         <div :class="GROUP_HEADER_CLASS">
@@ -95,6 +91,7 @@
             :tick-size="1"
             :default="0"
             :format="formatWaveformIndex"
+            :disabled="!ui.on"
           />
         </div>
         <div
@@ -106,11 +103,13 @@
               :values="OSCILLATOR_ENGINES"
               v-model="engine"
               :columns="ENGINE_GRID_COLUMNS"
+              :disabled="!ui.on"
             />
           </div>
           <OscillatorEngineKnobs
             :engine="ui.engine"
             v-model="ui.engineParams"
+            :disabled="!ui.on"
           />
         </div>
       </div>
@@ -118,8 +117,7 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col transition-opacity duration-300"
-        :class="{ 'opacity-40': !ui.on }"
+        class="flex shrink-0 flex-col"
         :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
         <div :class="GROUP_HEADER_CLASS">
@@ -136,6 +134,7 @@
               :format="semiDisplay"
               inline-label
               :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
+              :disabled="!ui.on"
             />
             <Stepper
               label="Semi"
@@ -146,6 +145,7 @@
               :format="semiDisplay"
               inline-label
               :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
+              :disabled="!ui.on"
             />
           </div>
           <Knob
@@ -157,6 +157,7 @@
             :default="0"
             :format="centsDisplay"
             :show-value="false"
+            :disabled="!ui.on"
           />
         </div>
       </div>
@@ -164,8 +165,7 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col transition-opacity duration-300"
-        :class="{ 'opacity-40': !ui.on }"
+        class="flex shrink-0 flex-col"
         :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
         <div :class="GROUP_HEADER_CLASS">
@@ -180,6 +180,7 @@
             :default="1"
             :format="voicesDisplay"
             :value-width-ch="UNISON_VALUE_WIDTH_CH"
+            :disabled="!ui.on"
           />
           <div
             class="flex items-start"
@@ -195,7 +196,7 @@
               :default="0"
               :format="centsDisplay"
               :show-value="false"
-              :disabled="unisonDisabled"
+              :disabled="!ui.on || unisonDisabled"
             />
             <Knob
               label="Depth"
@@ -207,7 +208,7 @@
               :default="0"
               :format="fractionPercentDisplay"
               :show-value="false"
-              :disabled="unisonDisabled"
+              :disabled="!ui.on || unisonDisabled"
             />
             <Knob
               label="Blend"
@@ -219,7 +220,7 @@
               :default="1"
               :format="fractionPercentDisplay"
               :show-value="false"
-              :disabled="unisonDisabled"
+              :disabled="!ui.on || unisonDisabled"
             />
           </div>
         </div>
