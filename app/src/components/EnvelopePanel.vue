@@ -79,7 +79,7 @@ import Toggle from './Toggle.vue';
 const amp = defineModel<EnvelopeConfig>('amp', { required: true });
 const filter = defineModel<EnvelopeConfig>('filter', { required: true });
 
-const current = ref('amp');
+const current = defineModel<string>('selected', { required: true });
 const envGraph = useTemplateRef('envGraph');
 
 const styles = getComputedStyle(document.documentElement);
