@@ -5,25 +5,43 @@
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
       <div
-        class="flex shrink-0 flex-col items-center justify-center"
-        :style="{ gap: `${IDENTITY_GAP_PX}px` }"
+        class="flex shrink-0 flex-col"
+        :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
-        <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
-        <Knob
-          label="Gain"
-          v-model="modelValue.gain"
-          size="md"
-          :from="0"
-          :to="2"
-          :default="1"
-          :format="dbDisplay"
-          :show-value="false"
-        />
+        <div :class="GROUP_HEADER_CLASS">
+          <span :class="GROUP_HEADER_LABEL_CLASS">Gain</span>
+        </div>
+        <div
+          class="flex flex-col items-center"
+          :style="{ gap: `${IDENTITY_GAP_PX}px` }"
+        >
+          <PowerButton v-model="ui.on">{{ powerLabel }}</PowerButton>
+          <Knob
+            class="gain-knob"
+            label="Gain"
+            v-model="modelValue.gain"
+            size="md"
+            :from="0"
+            :to="2"
+            :default="1"
+            :format="dbDisplay"
+            :show-value="false"
+          />
+        </div>
       </div>
 
       <div :class="DIVIDER_CLASS"></div>
 
-      <div class="flex min-w-0 flex-1 items-center">
+      <div
+        class="flex min-w-0 flex-1 flex-col"
+        :style="{ gap: `${HEADER_GAP_PX}px` }"
+      >
+        <div
+          class="transition-opacity duration-300"
+          :class="[GROUP_HEADER_CLASS, { 'opacity-40': !ui.on }]"
+        >
+          <span :class="GROUP_HEADER_LABEL_CLASS">Waveform</span>
+        </div>
         <WaveformDisplay
           :waveform="modelValue.waveform"
           :unison-voices="modelValue.unison.voices"
@@ -37,13 +55,11 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 flex-col justify-between gap-0.5 transition-opacity duration-300"
+        class="flex shrink-0 flex-col gap-0.5 transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
       >
-        <div
-          class="flex items-baseline justify-between text-2xs tracking-wide uppercase"
-        >
-          <span class="text-primary-500 dark:text-primary-400">Wave</span>
+        <div :class="GROUP_HEADER_CLASS">
+          <span :class="GROUP_HEADER_LABEL_CLASS">Wave</span>
           <span
             class="mr-auto ml-2 text-primary-400 dark:text-primary-500"
             :title="ENGINE_UI_ONLY_HINT"
@@ -109,98 +125,110 @@
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 items-center gap-2 transition-opacity duration-300"
+        class="flex shrink-0 flex-col transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
+        :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
-        <div class="flex flex-col gap-1.5">
-          <Stepper
-            label="Oct"
-            v-model="modelValue.octave"
-            :from="-4"
-            :to="4"
+        <div :class="GROUP_HEADER_CLASS">
+          <span :class="GROUP_HEADER_LABEL_CLASS">Pitch</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <div class="flex flex-col gap-1.5">
+            <Stepper
+              label="Oct"
+              v-model="modelValue.octave"
+              :from="-4"
+              :to="4"
+              :default="0"
+              :format="semiDisplay"
+              inline-label
+              :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
+            />
+            <Stepper
+              label="Semi"
+              v-model="modelValue.semi"
+              :from="-11"
+              :to="11"
+              :default="0"
+              :format="semiDisplay"
+              inline-label
+              :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
+            />
+          </div>
+          <Knob
+            label="Detune"
+            v-model="modelValue.detune"
+            size="sm"
+            :from="-50"
+            :to="50"
             :default="0"
-            :format="semiDisplay"
-            inline-label
-            :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
-          />
-          <Stepper
-            label="Semi"
-            v-model="modelValue.semi"
-            :from="-11"
-            :to="11"
-            :default="0"
-            :format="semiDisplay"
-            inline-label
-            :value-width-ch="OCTAVE_VALUE_WIDTH_CH"
+            :format="centsDisplay"
+            :show-value="false"
           />
         </div>
-        <Knob
-          label="Detune"
-          v-model="modelValue.detune"
-          size="sm"
-          :from="-50"
-          :to="50"
-          :default="0"
-          :format="centsDisplay"
-          :show-value="false"
-        />
       </div>
 
       <div :class="DIVIDER_CLASS"></div>
 
       <div
-        class="flex shrink-0 items-center gap-2 transition-opacity duration-300"
+        class="flex shrink-0 flex-col transition-opacity duration-300"
         :class="{ 'opacity-40': !ui.on }"
+        :style="{ gap: `${HEADER_GAP_PX}px` }"
       >
-        <Stepper
-          label="Unison"
-          v-model="modelValue.unison.voices"
-          :from="1"
-          :to="16"
-          :default="1"
-          :format="voicesDisplay"
-          :value-width-ch="UNISON_VALUE_WIDTH_CH"
-        />
-        <div
-          class="flex items-start"
-          :style="{ gap: `${UNISON_KNOB_GAP_PX}px` }"
-        >
-          <Knob
-            label="Detune"
-            v-model="modelValue.unison.detune"
-            size="sm"
-            color="accent2"
-            :from="0"
-            :to="UNISON_DETUNE_MAX"
-            :default="0"
-            :format="centsDisplay"
-            :show-value="false"
-            :disabled="unisonDisabled"
-          />
-          <Knob
-            label="Depth"
-            v-model="modelValue.unison.depth"
-            size="sm"
-            color="accent2"
-            :from="0"
-            :to="1"
-            :default="0"
-            :format="fractionPercentDisplay"
-            :show-value="false"
-            :disabled="unisonDisabled"
-          />
-          <Knob
-            label="Blend"
-            v-model="modelValue.unison.blend"
-            size="sm"
-            color="accent2"
-            :from="0"
-            :to="1"
+        <div :class="GROUP_HEADER_CLASS">
+          <span :class="GROUP_HEADER_LABEL_CLASS">Unison</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <Stepper
+            label="Voices"
+            v-model="modelValue.unison.voices"
+            :from="1"
+            :to="16"
             :default="1"
-            :format="fractionPercentDisplay"
-            :show-value="false"
-            :disabled="unisonDisabled"
+            :format="voicesDisplay"
+            :value-width-ch="UNISON_VALUE_WIDTH_CH"
           />
+          <div
+            class="flex items-start"
+            :style="{ gap: `${UNISON_KNOB_GAP_PX}px` }"
+          >
+            <Knob
+              label="Detune"
+              v-model="modelValue.unison.detune"
+              size="sm"
+              color="accent2"
+              :from="0"
+              :to="UNISON_DETUNE_MAX"
+              :default="0"
+              :format="centsDisplay"
+              :show-value="false"
+              :disabled="unisonDisabled"
+            />
+            <Knob
+              label="Depth"
+              v-model="modelValue.unison.depth"
+              size="sm"
+              color="accent2"
+              :from="0"
+              :to="1"
+              :default="0"
+              :format="fractionPercentDisplay"
+              :show-value="false"
+              :disabled="unisonDisabled"
+            />
+            <Knob
+              label="Blend"
+              v-model="modelValue.unison.blend"
+              size="sm"
+              color="accent2"
+              :from="0"
+              :to="1"
+              :default="1"
+              :format="fractionPercentDisplay"
+              :show-value="false"
+              :disabled="unisonDisabled"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -265,9 +293,13 @@ import WaveformDisplay from './WaveformDisplay.vue';
 
 const DIVIDER_CLASS =
   'w-px shrink-0 self-stretch bg-primary-300 dark:bg-primary-600';
+const GROUP_HEADER_CLASS =
+  'flex items-baseline justify-between text-2xs tracking-wide uppercase';
+const GROUP_HEADER_LABEL_CLASS = 'text-primary-500 dark:text-primary-400';
 const OCTAVE_VALUE_WIDTH_CH = 4;
 const UNISON_VALUE_WIDTH_CH = 10;
 const STRIP_MIN_WIDTH_PX = 1064;
+const HEADER_GAP_PX = 2;
 // Block gap; the gain knob's arc reaches 8px above its block, leaving 16px clear.
 const IDENTITY_GAP_PX = 24;
 const ENGINE_ROW_GAP_PX = 8;
@@ -330,3 +362,11 @@ function voicesDisplay(value: number): string {
   return value === 1 ? '1 voice' : `${value} voices`;
 }
 </script>
+
+<style scoped>
+/* Knob.vue has no hide-label prop; the GAIN header replaces the idle label while
+   keeping it (and the drag value readout) for accessibility and feedback. */
+.gain-knob :deep(.knob:not(.active) + .knob-label) {
+  display: none;
+}
+</style>
