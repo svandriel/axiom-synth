@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="flex cursor-pointer flex-row items-center gap-3 rounded-lg p-3 font-mono text-xs text-primary-400 uppercase shadow-in-xs transition-colors duration-150 hover:bg-primary-300 dark:shadow-in-xs-dark dark:hover:bg-primary-800"
+    class="flex cursor-pointer flex-row items-center gap-3 rounded-lg px-3 py-2 font-mono text-xs text-primary-400 uppercase shadow-in-xs transition-colors duration-150 hover:bg-primary-300 dark:shadow-in-xs-dark dark:hover:bg-primary-800"
     :class="{ active: model }"
     :aria-pressed="model"
     @click="model = !model"

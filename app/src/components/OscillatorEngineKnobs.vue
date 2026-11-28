@@ -1,7 +1,11 @@
 <template>
   <div
-    class="grid w-36 grid-cols-3 justify-items-center"
-    :style="{ height: `${KNOB_ROW_HEIGHT_PX}px` }"
+    class="grid grid-cols-3 justify-items-center"
+    :style="{
+      height: `${KNOB_ROW_HEIGHT_PX}px`,
+      width: `${KNOB_ROW_WIDTH_PX}px`,
+      columnGap: `${KNOB_GAP_PX}px`,
+    }"
   >
     <Knob
       v-for="definition in activeKnobDefinitions"
@@ -52,6 +56,12 @@ type NonClassicEngineId = Exclude<OscillatorEngineId, 'classic'>;
 
 // Matches the height of a small Knob, so classic reserves the same space.
 const KNOB_ROW_HEIGHT_PX = 53;
+// A small Knob is 48px wide (w-12); three of them plus two gaps reserve the row.
+const KNOB_SIZE_PX = 48;
+const KNOB_GAP_PX = 8;
+const KNOB_COUNT = 3;
+const KNOB_ROW_WIDTH_PX =
+  KNOB_COUNT * KNOB_SIZE_PX + (KNOB_COUNT - 1) * KNOB_GAP_PX;
 const MIN_ENGINE_PARAM = 0;
 const MAX_ENGINE_PARAM = 1;
 const ENGINE_PARAM_INDEX: {
