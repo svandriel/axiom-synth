@@ -32,6 +32,7 @@
           <EnvelopePanel
             v-model:amp="ampEnvelope"
             v-model:filter="filterEnvelope"
+            v-model:selected="selectedEnvelope"
           />
           <LfoPanel v-model="activeLfo" v-model:selected-lfo="selectedLfo" />
           <PlaceholderPanel
@@ -62,7 +63,7 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <PlaceholderPanel
             label="Play"
-            :controls="['VOICES', 'GLIDE', 'BEND', 'TUNE']"
+            :controls="['MODE', 'VOICES', 'GLIDE', 'BEND', 'TUNE']"
           />
           <PlaceholderPanel
             label="Arpeggiator"
@@ -153,6 +154,7 @@ watch(
   { deep: true },
 );
 
+const selectedEnvelope = ref('amp');
 const selectedLfo = ref('0');
 const activeLfo = computed(() => lfoConfigs[Number(selectedLfo.value)]!);
 

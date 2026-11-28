@@ -9,7 +9,7 @@
       <Knob
         v-for="control in controls"
         :key="control"
-        v-model="PLACEHOLDER_KNOB_VALUE"
+        v-model="placeholderValue"
         :label="control"
         size="sm"
         :disabled="true"
@@ -35,5 +35,5 @@ withDefaults(
   },
 );
 
-const PLACEHOLDER_KNOB_VALUE = ref(0);
+const placeholderValue = ref(0);
 </script>

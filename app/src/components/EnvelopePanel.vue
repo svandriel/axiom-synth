@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watchEffect } from 'vue';
+import { computed, useTemplateRef, watchEffect } from 'vue';
 import type { EnvelopeConfig } from '@axiom/audio-engine';
 import type { NumericKeys } from '../types';
 import { dbDisplay, timeDisplayMs } from '../utils';
@@ -75,7 +75,7 @@ import Toggle from './Toggle.vue';
 const amp = defineModel<EnvelopeConfig>('amp', { required: true });
 const filter = defineModel<EnvelopeConfig>('filter', { required: true });
 
-const current = ref('amp');
+const current = defineModel<string>('selected', { required: true });
 const envGraph = useTemplateRef('envGraph');
 
 const styles = getComputedStyle(document.documentElement);
