@@ -1,5 +1,6 @@
 export * from './db-display';
 export * from './fraction-display';
+export * from './fraction-percent-display';
 export * from './hz-display';
 export * from './key-map';
 export * from './percentage-display';
