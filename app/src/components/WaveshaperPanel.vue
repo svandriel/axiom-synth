@@ -33,13 +33,18 @@
     </div>
   </Panel>
 </template>
+
 <script setup lang="ts">
 import { type WaveshaperType } from '@axiom/audio-engine';
-import { onMounted, useTemplateRef, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 import { dbDisplay, percentageDisplay } from '../utils';
 import Knob from './Knob.vue';
 import Panel from './Panel.vue';
 import Toggle from './Toggle.vue';
+import {
+  useCanvasRender,
+  type RenderSize,
+} from '../composables/use-canvas-render';
 
 const curve = defineProps<{ curve: Float32Array }>();
 const distortionAmount = defineModel<number>('distortionAmount', {
@@ -55,32 +60,16 @@ const scopeColor3 = styles.getPropertyValue('--color-accent-900');
 
 const shaperGraph = useTemplateRef('shaperGraph');
 
-watch([distortionAmount, type], render, { flush: 'post' });
-onMounted(render);
+const { update } = useCanvasRender(shaperGraph, {
+  label: 'shaper',
+  paused: ref(false),
+  mode: 'on-demand',
+  render,
+});
+watch([distortionAmount, type], update, { flush: 'post' });
 
-function fit(canvas: HTMLCanvasElement) {
-  if (!canvas.parentNode) return { w: 0, h: 0, dpr: 1 };
-  const r = (canvas.parentNode as HTMLElement).getBoundingClientRect();
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(r.width * dpr));
-  const h = Math.max(1, Math.round(r.height * dpr));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  return { w: w, h: h, dpr: dpr };
-}
-
-function render() {
-  const canvas = shaperGraph.value;
-  if (!canvas) {
-    return;
-  }
-  const g = canvas.getContext('2d');
-  if (!g) {
-    return;
-  }
-  const { w, h, dpr } = fit(canvas);
+function render(g: CanvasRenderingContext2D, size: RenderSize) {
+  const { width: w, height: h, dpr } = size;
   g.clearRect(0, 0, w, h);
   grid(g, w, h);
   drawCurve(g, w, h, dpr);

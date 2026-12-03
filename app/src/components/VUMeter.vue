@@ -57,6 +57,7 @@ function render(sctx: CanvasRenderingContext2D, size: RenderSize): void {
 useCanvasRender(canvas, {
   label: 'vu',
   paused: isIdle,
+  mode: 'continuous',
   render,
 });
 </script>
