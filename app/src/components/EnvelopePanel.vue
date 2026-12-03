@@ -1,58 +1,55 @@
 <template>
-  <Panel label="Envelope">
-    <template #top-right>
-      <Toggle :values="envelopes" v-model="current" />
-    </template>
-    <div class="mt-4 grid grid-cols-4 grid-rows-2 gap-x-4 gap-y-2">
-      <Knob
-        class="col-start-1 row-start-1"
-        size="sm"
-        :from="1"
-        :to="5000"
-        :default="20"
-        :log-base="2"
-        v-model="attack"
-        label="Attack"
-        :format="timeDisplayMs"
-        :show-value="false"
-      />
-      <Knob
-        class="col-start-2 row-start-1"
-        size="sm"
-        :from="1"
-        :to="5000"
-        :default="10"
-        :log-base="2"
-        v-model="decay"
-        label="Decay"
-        :format="timeDisplayMs"
-        :show-value="false"
-      />
-      <Knob
-        class="col-start-1 row-start-2"
-        size="sm"
-        :from="0"
-        :to="1"
-        :default="0.6"
-        v-model="sustain"
-        label="Sustain"
-        :format="dbDisplay"
-        :show-value="false"
-      />
-      <Knob
-        class="col-start-2 row-start-2"
-        size="sm"
-        :from="1"
-        :to="10000"
-        :log-base="2"
-        :default="400"
-        v-model="release"
-        label="Release"
-        :format="timeDisplayMs"
-        :show-value="false"
-      />
+  <Panel :label="label" :height-units="heightUnits">
+    <div class="flex h-full min-h-0 flex-row items-stretch gap-4">
       <div
-        class="relative col-span-2 col-start-3 row-span-2 row-start-1 overflow-hidden rounded-2xl bg-black"
+        class="grid flex-shrink-0 grid-cols-2 grid-rows-2 content-center items-center gap-x-2 gap-y-1 sm:grid-cols-4 sm:grid-rows-1"
+      >
+        <Knob
+          size="sm"
+          :from="1"
+          :to="5000"
+          :default="20"
+          :log-base="2"
+          v-model="attack"
+          label="Attack"
+          :format="timeDisplayMs"
+          :show-value="false"
+        />
+        <Knob
+          size="sm"
+          :from="1"
+          :to="5000"
+          :default="10"
+          :log-base="2"
+          v-model="decay"
+          label="Decay"
+          :format="timeDisplayMs"
+          :show-value="false"
+        />
+        <Knob
+          size="sm"
+          :from="0"
+          :to="1"
+          :default="0.6"
+          v-model="sustain"
+          label="Sustain"
+          :format="dbDisplay"
+          :show-value="false"
+        />
+        <Knob
+          size="sm"
+          :from="1"
+          :to="10000"
+          :log-base="2"
+          :default="400"
+          v-model="release"
+          label="Release"
+          :format="timeDisplayMs"
+          :show-value="false"
+        />
+      </div>
+      <div
+        class="relative min-h-0 min-w-40 flex-1 overflow-hidden rounded-2xl bg-black"
       >
         <canvas
           ref="envGraph"
@@ -70,12 +67,14 @@ import type { NumericKeys } from '../types';
 import { dbDisplay, timeDisplayMs } from '../utils';
 import Knob from './Knob.vue';
 import Panel from './Panel.vue';
-import Toggle from './Toggle.vue';
 
-const amp = defineModel<EnvelopeConfig>('amp', { required: true });
-const filter = defineModel<EnvelopeConfig>('filter', { required: true });
+defineProps<{
+  label: string;
+  heightUnits?: number;
+}>();
 
-const current = defineModel<string>('selected', { required: true });
+const config = defineModel<EnvelopeConfig>({ required: true });
+
 const envGraph = useTemplateRef('envGraph');
 
 const styles = getComputedStyle(document.documentElement);
@@ -88,14 +87,9 @@ function makeComputed<K extends NumericKeys<EnvelopeConfig>>(
   scale: number = 1,
 ) {
   return computed({
-    get: () =>
-      scale * (current.value === 'amp' ? amp.value[key] : filter.value[key]),
+    get: () => scale * config.value[key],
     set(value) {
-      if (current.value === 'amp') {
-        amp.value[key] = value / scale;
-      } else {
-        filter.value[key] = value / scale;
-      }
+      config.value[key] = value / scale;
     },
   });
 }
@@ -106,11 +100,6 @@ const sustain = makeComputed('sustainLevel');
 const release = makeComputed('releaseSeconds', 1000);
 
 watchEffect(render);
-
-const envelopes = [
-  { id: 'amp', label: 'Amp' },
-  { id: 'filter', label: 'Filter' },
-];
 
 function fit(canvas: HTMLCanvasElement) {
   if (!canvas.parentNode) return { w: 0, h: 0, dpr: 1 };

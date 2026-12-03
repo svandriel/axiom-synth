@@ -34,7 +34,7 @@ defineEmits<{
 button {
   background-image: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--color-primary-800) 15%, transparent),
+    color-mix(in srgb, var(--color-primary-800) 5%, transparent),
     color-mix(in srgb, var(--color-primary-700) 0%, transparent)
   );
 }

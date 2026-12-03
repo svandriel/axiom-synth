@@ -49,7 +49,7 @@
       <div class="pointer absolute"></div>
     </div>
     <div
-      class="knob-label mt-0 w-20 text-center tracking-wide text-primary-500 dark:text-primary-400"
+      class="knob-label mt-0 w-full text-center tracking-wide text-primary-500 dark:text-primary-400"
     >
       <span v-if="!showValue && active">
         {{ format(value) }}
