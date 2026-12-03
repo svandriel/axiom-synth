@@ -3,6 +3,7 @@ export * from './fraction-display';
 export * from './fraction-percent-display';
 export * from './hz-display';
 export * from './key-map';
+export * from './panel';
 export * from './percentage-display';
 export * from './semi-display';
 export * from './time-display';

@@ -1,6 +1,7 @@
 <template>
   <Panel
     :label="label"
+    :height-units="heightUnits"
     class="opacity-50 select-none"
     inert
     aria-disabled="true"
@@ -29,6 +30,7 @@ withDefaults(
   defineProps<{
     label: string;
     controls?: string[];
+    heightUnits?: number;
   }>(),
   {
     controls: () => [],

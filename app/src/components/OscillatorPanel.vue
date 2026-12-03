@@ -1,7 +1,7 @@
 <template>
-  <div class="overflow-x-auto p-1">
+  <Panel :height-units="1" class="overflow-x-auto p-1!">
     <div
-      class="flex items-stretch gap-1 panel py-1.5! pr-3! pl-2!"
+      class="flex items-stretch gap-1 py-1.5! pr-2! pl-2!"
       :style="{ minWidth: `${STRIP_MIN_WIDTH_PX}px` }"
     >
       <div
@@ -230,12 +230,13 @@
         </div>
       </div>
     </div>
-  </div>
+  </Panel>
 </template>
 
 <script lang="ts">
 import type { WaveFormType } from '@axiom/audio-engine';
 import { waveformSample } from '../utils';
+import Panel from './Panel.vue';
 
 const WAVEFORM_ORDER: WaveFormType[] = [
   'sawtooth',
