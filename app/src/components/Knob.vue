@@ -33,6 +33,7 @@
       :aria-valuemin="from"
       :aria-valuemax="to"
       :aria-valuenow="value"
+      :aria-disabled="disabled"
       ref="knob"
       :style="{
         '--angle': `${angle}deg`,
@@ -48,7 +49,7 @@
       <div class="pointer absolute"></div>
     </div>
     <div
-      class="knob-label mt-0 w-20 text-center tracking-wide text-primary-500 dark:text-primary-400"
+      class="knob-label mt-0 w-full text-center tracking-wide text-primary-500 dark:text-primary-400"
     >
       <span v-if="!showValue && active">
         {{ format(value) }}
@@ -207,6 +208,7 @@ function release() {
 }
 
 function resetToDefault() {
+  if (props.disabled) return;
   set(convertValueToNormalized(props.default));
 }
 </script>

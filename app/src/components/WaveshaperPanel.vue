@@ -1,26 +1,28 @@
 <template>
-  <Panel label="Shaper">
+  <Panel label="Shaper" :height-units="heightUnits">
     <template #top-right>
       <Toggle v-model="type" :values="types" />
     </template>
-    <div class="grid grid-cols-4 gap-4">
+    <div class="grid h-full min-h-0 grid-cols-4 grid-rows-1 gap-4 px-1">
       <Knob
-        class="col-start-1 row-start-1"
+        class="col-start-1 row-start-1 self-center"
         v-model="distortionAmount"
         :from="0"
         :to="100"
         label="Distortion"
         size="md"
         :format="percentageDisplay"
+        :show-value="false"
       />
       <Knob
-        class="col-start-2 row-start-1"
+        class="col-start-2 row-start-1 self-center"
         v-model="drive"
         :from="0"
         :to="4"
         label="Drive"
         size="md"
         :format="d => dbDisplay(d + 1)"
+        :show-value="false"
       />
       <div
         class="relative col-span-2 col-start-3 row-start-1 overflow-hidden rounded-2xl bg-black"
@@ -41,7 +43,7 @@ import Knob from './Knob.vue';
 import Panel from './Panel.vue';
 import Toggle from './Toggle.vue';
 
-const curve = defineProps<{ curve: Float32Array }>();
+const curve = defineProps<{ curve: Float32Array; heightUnits?: number }>();
 const distortionAmount = defineModel<number>('distortionAmount', {
   required: true,
 });
