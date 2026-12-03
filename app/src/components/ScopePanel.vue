@@ -38,6 +38,13 @@ const timeData = new Float32Array(2048);
 
 const isIdle = useObservable(audioEngine.idle);
 
+useCanvasRender(scope, {
+  label: 'scope',
+  paused: isIdle,
+  mode: 'continuous',
+  render,
+});
+
 function render(sctx: CanvasRenderingContext2D, size: RenderSize): void {
   const w = size.width;
   const h = size.height;
@@ -91,10 +98,4 @@ function render(sctx: CanvasRenderingContext2D, size: RenderSize): void {
   sctx.stroke();
   sctx.shadowBlur = 0;
 }
-
-useCanvasRender(scope, {
-  label: 'scope',
-  paused: isIdle,
-  render,
-});
 </script>

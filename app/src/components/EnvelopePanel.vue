@@ -64,8 +64,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import type { EnvelopeConfig } from '@axiom/audio-engine';
+import { computed, ref, useTemplateRef, watch } from 'vue';
+import {
+  useCanvasRender,
+  type RenderSize,
+} from '../composables/use-canvas-render.ts';
 import type { NumericKeys } from '../types';
 import { dbDisplay, timeDisplayMs } from '../utils';
 import Knob from './Knob.vue';
@@ -105,43 +109,23 @@ const decay = makeComputed('decaySeconds', 1000);
 const sustain = makeComputed('sustainLevel');
 const release = makeComputed('releaseSeconds', 1000);
 
-watchEffect(render);
+const { update } = useCanvasRender(envGraph, {
+  label: 'env',
+  paused: ref(false),
+  mode: 'on-demand',
+  render,
+});
+
+watch([attack, decay, sustain, release], update, { flush: 'post' });
 
 const envelopes = [
   { id: 'amp', label: 'Amp' },
   { id: 'filter', label: 'Filter' },
 ];
 
-function fit(canvas: HTMLCanvasElement) {
-  if (!canvas.parentNode) return { w: 0, h: 0, dpr: 1 };
-  const r = (canvas.parentNode as HTMLElement).getBoundingClientRect();
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(r.width * dpr));
-  const h = Math.max(1, Math.round(r.height * dpr));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  return { w: w, h: h, dpr: dpr };
-}
-
-function render() {
-  const canvas = envGraph.value;
-  if (!canvas) {
-    return;
-  }
-
-  const g = canvas.getContext('2d');
-  if (!g) {
-    return;
-  }
-
-  renderEnv(canvas, g);
-}
-
-function renderEnv(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D) {
+function render(g: CanvasRenderingContext2D, size: RenderSize) {
   const sustainTimeMillis = 700;
-  const { w, h, dpr } = fit(canvas);
+  const { width: w, height: h, dpr } = size;
   g.clearRect(0, 0, w, h);
   grid(g, w, h);
   const total = attack.value + decay.value + sustainTimeMillis + release.value;

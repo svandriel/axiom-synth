@@ -16,17 +16,29 @@ export interface RenderSize {
   dpr: number;
 }
 
-export interface CanvasRenderOptions {
+export type CanvasRenderMode = 'continuous' | 'on-demand';
+
+export type CanvasRenderOptions = {
   label: string;
-  paused: Ref<boolean>;
   render: (context: CanvasRenderingContext2D, size: RenderSize) => void;
-}
+  mode: CanvasRenderMode;
+} & (
+  | {
+      mode: 'continuous';
+      paused: Ref<boolean>;
+    }
+  | {
+      mode: 'on-demand';
+      paused: Ref<boolean>;
+    }
+);
 
 export function useCanvasRender(
   canvas: Ref<HTMLCanvasElement | null>,
   options: CanvasRenderOptions,
-): void {
+): { update: () => void } {
   const frameIntervalMs = MILLISECONDS_PER_SECOND / RENDER_FPS_CAP;
+  const mode = options.mode ?? 'continuous';
   let context: CanvasRenderingContext2D | null = null;
   let frameRequestId: number | undefined = undefined;
   let lastFrameTimestamp = 0;
@@ -119,8 +131,12 @@ export function useCanvasRender(
     mounted = true;
     fit();
     window.addEventListener('resize', onResize);
-    if (!options.paused.value) {
-      start();
+    if (mode === 'continuous') {
+      if (!options.paused.value) {
+        start();
+      }
+    } else if (mode === 'on-demand') {
+      draw();
     }
   });
 
@@ -140,4 +156,6 @@ export function useCanvasRender(
       start();
     }
   });
+
+  return { update: draw };
 }
