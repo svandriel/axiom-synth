@@ -126,20 +126,8 @@ function onKeydown(e: KeyboardEvent) {
 @custom-variant dark (&:where(.dark, .dark *));
 
 .tablist {
-  /* Tabs bottom-align to this rail, so the strip's bottom edge is the seam the
-     LED sits on. Same surface as the faceplate → no visible box. Overflow is
-     visible so the LED glow spill and :focus-visible ring are not clipped. */
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-farside) 60%, transparent);
-}
-
-@variant dark {
-  .tablist {
-    border-bottom-color: color-mix(
-      in srgb,
-      var(--color-farside-dark) 70%,
-      transparent
-    );
-  }
+  /* Overflow stays visible so the LED glow spill and :focus-visible ring are
+     not clipped. No border-bottom: the active tab's LED indicator is enough
+     to show which section is open. */
 }
 </style>
