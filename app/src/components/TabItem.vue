@@ -1,6 +1,6 @@
 <template>
   <button
-    class="flex min-w-0 cursor-pointer flex-row items-center justify-center gap-3 rounded-lg p-3 font-mono text-sm text-primary-600 uppercase shadow-in-xs transition-colors duration-150 select-none hover:bg-primary-300 dark:text-primary-300 dark:shadow-in-xs-dark dark:hover:bg-primary-800"
+    class="flex min-w-0 cursor-pointer flex-row items-center justify-center gap-3 rounded-lg p-3 font-mono text-sm text-primary-600 uppercase transition-colors duration-150 select-none hover:bg-primary-300 dark:text-primary-300 dark:hover:bg-primary-800"
     :class="{ active }"
     @click="$emit('click')"
     :aria-selected="active"
