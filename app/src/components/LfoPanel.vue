@@ -1,34 +1,40 @@
 <template>
-  <Panel label="LFO">
+  <Panel label="LFO" :height-units="heightUnits">
     <template #top-right>
       <Toggle v-model="selectedLfo" :values="lfoSlots" />
     </template>
-    <div class="flex flex-row gap-4">
-      <Knob
-        v-model="rateHz"
-        label="Rate"
-        size="md"
-        :from="0.01"
-        :to="2200"
-        :log-base="2"
-        :default="2"
-        :format="hzDisplay"
-      />
-      <Toggle v-model="waveform" :values="waveforms" class="mt-3 self-start" />
-    </div>
-    <div class="mt-3 grid grid-cols-3 gap-4">
-      <Knob
-        v-for="i in depthIndices"
-        :key="depthLabels[i]!"
-        :model-value="config.depths[i]!"
-        @update:model-value="(v: number) => setDepth(i, v)"
-        :label="depthLabels[i]!"
-        size="md"
-        :from="driveOnly(i) ? 0 : -1"
-        :to="1"
-        :default="0"
-        :format="fractionDisplay"
-      />
+    <div class="flex h-full flex-col justify-center px-1">
+      <div class="flex flex-row gap-4">
+        <Knob
+          v-model="rateHz"
+          label="Rate"
+          size="md"
+          :from="0.01"
+          :to="2200"
+          :log-base="2"
+          :default="2"
+          :format="hzDisplay"
+        />
+        <Toggle
+          v-model="waveform"
+          :values="waveforms"
+          class="mt-3 self-start"
+        />
+      </div>
+      <div class="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
+        <Knob
+          v-for="i in depthIndices"
+          :key="depthLabels[i]!"
+          :model-value="config.depths[i]!"
+          @update:model-value="(v: number) => setDepth(i, v)"
+          :label="depthLabels[i]!"
+          size="md"
+          :from="driveOnly(i) ? 0 : -1"
+          :to="1"
+          :default="0"
+          :format="fractionDisplay"
+        />
+      </div>
     </div>
   </Panel>
 </template>
@@ -43,6 +49,10 @@ import Toggle from './Toggle.vue';
 
 const config = defineModel<LfoConfig>({ required: true });
 const selectedLfo = defineModel<string>('selectedLfo', { required: true });
+
+defineProps<{
+  heightUnits?: number;
+}>();
 
 const lfoSlots = [
   { id: '0', label: 'LFO1' },
