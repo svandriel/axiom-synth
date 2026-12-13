@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      class="tablist sticky top-0 z-10 grid gap-2 overflow-x-auto panel bg-default dark:bg-default-dark"
+      class="tablist sticky top-0 z-10 grid gap-2 bg-default pt-2 pb-2 dark:bg-default-dark"
       role="tablist"
       aria-label="Synth sections"
       @keydown="onKeydown"
@@ -123,12 +123,23 @@ function onKeydown(e: KeyboardEvent) {
 
 <style scoped>
 @reference 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 .tablist {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  /* Tabs bottom-align to this rail, so the strip's bottom edge is the seam the
+     LED sits on. Same surface as the faceplate → no visible box. Overflow is
+     visible so the LED glow spill and :focus-visible ring are not clipped. */
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-farside) 60%, transparent);
 }
-.tablist::-webkit-scrollbar {
-  display: none;
+
+@variant dark {
+  .tablist {
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--color-farside-dark) 70%,
+      transparent
+    );
+  }
 }
 </style>
