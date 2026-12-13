@@ -234,9 +234,9 @@ let osc2 = reactive({ ...synth.oscillatorConfigs[1] });
 let osc3 = reactive({ ...synth.oscillatorConfigs[2] });
 
 // UI-only state; lives here so it survives tab switches. Never sent to the engine.
-const oscUi1 = reactive(createOscillatorUiState());
-const oscUi2 = reactive(createOscillatorUiState());
-const oscUi3 = reactive(createOscillatorUiState());
+let oscUi1 = reactive(createOscillatorUiState());
+let oscUi2 = reactive(createOscillatorUiState());
+let oscUi3 = reactive(createOscillatorUiState());
 
 watch(cutoff, newCutoff => {
   synth.filterCutOff = newCutoff;
