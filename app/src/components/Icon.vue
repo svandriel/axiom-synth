@@ -3,12 +3,14 @@ import effectsIcon from '../assets/icons/effects.svg';
 import filterIcon from '../assets/icons/filter-shape.svg';
 import oscillatorIcon from '../assets/icons/oscillators.svg';
 import modulationIcon from '../assets/icons/modulation.svg';
+import voiceIcon from '../assets/icons/voice.svg';
 
 const icons: Record<string, string> = {
   effects: effectsIcon,
   filter: filterIcon,
   oscillator: oscillatorIcon,
   modulation: modulationIcon,
+  voice: voiceIcon,
 };
 
 export type IconName = keyof typeof icons;

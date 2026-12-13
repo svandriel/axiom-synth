@@ -139,7 +139,7 @@
 </template>
 <script setup lang="ts">
 import type { LfoConfig, LfoIndex } from '@axiom/audio-engine';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import type { AudioEnvironment } from '../composables/use-audio-environment.ts';
 import { createOscillatorUiState } from '../types';
 import { PANEL_GAP_REM, PANEL_UNIT_REM } from '../utils';
@@ -187,14 +187,54 @@ let ampEnvelope = reactive({ ...synth.ampEnvelope });
 let filterEnvelope = reactive({ ...synth.filterEnvelope });
 
 const tabItems: TabItem[] = [
-  { id: 'oscillators', label: 'OSC', icon: 'oscillator' },
-  { id: 'filter', label: 'FILTER', icon: 'filter' },
-  { id: 'modulation', label: 'MOD', icon: 'modulation' },
-  { id: 'effects', label: 'FX', icon: 'effects' },
-  { id: 'voice', label: 'VOICE' },
+  {
+    id: 'oscillators',
+    label: 'OSC',
+    icon: 'oscillator',
+    ariaLabel: 'Oscillators',
+  },
+  { id: 'filter', label: 'FILTER', icon: 'filter', ariaLabel: 'Filter' },
+  {
+    id: 'modulation',
+    label: 'MOD',
+    icon: 'modulation',
+    ariaLabel: 'Modulation',
+  },
+  { id: 'effects', label: 'FX', icon: 'effects', ariaLabel: 'Effects' },
+  { id: 'voice', label: 'VOICE', icon: 'voice', ariaLabel: 'Voice' },
 ];
 
 const selectedTab = ref('oscillators');
+
+// Cmd/Ctrl+1–5 switch tabs directly (1→oscillators … 5→voice). The modifier
+// key is required so ordinary digit keys are left to Keyboard.vue for note
+// input; e.repeat is ignored so held keys don't spam-switch tabs.
+const TAB_SHORTCUT_KEYS: Record<string, string> = {
+  Digit1: 'oscillators',
+  Digit2: 'filter',
+  Digit3: 'modulation',
+  Digit4: 'effects',
+  Digit5: 'voice',
+};
+
+function onTabKeyDown(e: KeyboardEvent) {
+  if (e.repeat || !(e.metaKey || e.ctrlKey)) {
+    return;
+  }
+  const tabId = TAB_SHORTCUT_KEYS[e.code];
+  if (!tabId) {
+    return;
+  }
+  e.preventDefault();
+  selectedTab.value = tabId;
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onTabKeyDown);
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', onTabKeyDown);
+});
 
 const TAB_HEIGHT_UNITS = 3;
 const TAB_HEIGHT_REM = `${
